@@ -40,7 +40,7 @@ find_informative_regions <- function(tumor_table, control_table, auc, cores=1,
                                      control_costraints = c(.30, .70),
                                      method = c("even", "top", "hyper", "hypo"), full_info=FALSE){
 
-    message(sprintf("[%s] # Find informative regions #", Sys.time()))
+    message(sprintf("[%s] # Find informative regions #", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
 
     # check parameters
     assertthat::assert_that(is.matrix(tumor_table))
@@ -49,9 +49,9 @@ find_informative_regions <- function(tumor_table, control_table, auc, cores=1,
     assertthat::assert_that(identical(rownames(tumor_table), rownames(control_table)))
     assertthat::assert_that(nrow(tumor_table) == nrow(auc))
 
-    assertthat::assert_that(is.matrix(tumor_table))
-    assertthat::assert_that(is.matrix(control_table))
-    assertthat::assert_that(nrow(tumor_table) == nrow(auc))
+    assertthat::assert_that(is.data.frame(auc))
+    assert_beta_scale(tumor_table)
+    assert_beta_scale(control_table)
 
     assertthat::assert_that(is.numeric(cores))
     assertthat::assert_that(is.numeric(max_regions))
@@ -79,16 +79,18 @@ find_informative_regions <- function(tumor_table, control_table, auc, cores=1,
     message(sprintf("- Percentiles: %g-%g", percentiles[1], percentiles[2]))
 
     # minimum and maximum beta per region
+    cores <- min(round(cores), parallel::detectCores())
     cl <- parallel::makeCluster(cores)
-    message(sprintf("[%s] Compute min-/max- beta scores...", Sys.time()))
+    on.exit(parallel::stopCluster(cl), add = TRUE)
+    message(sprintf("[%s] Compute min-/max- beta scores...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     min_beta <- suppressWarnings(parallel::parApply(cl, tumor_table, 1, quantile, probs = percentiles[1]/100, na.rm = TRUE))
     max_beta <- suppressWarnings(parallel::parApply(cl, tumor_table, 1, quantile, probs = percentiles[2]/100, na.rm = TRUE))
 
-    message(sprintf("[%s] Compute control interquartiles...", Sys.time()))
+    message(sprintf("[%s] Compute control interquartiles...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     lower_quart <- suppressWarnings(parallel::parApply(cl, control_table, 1, quantile, probs = .25, na.rm = TRUE))
     upper_quart <- suppressWarnings(parallel::parApply(cl, control_table, 1, quantile, probs = .75, na.rm = TRUE))
 
-    message(sprintf("[%s] Select regions...", Sys.time()))
+    message(sprintf("[%s] Select regions...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     diff_meth_regions_df <- cbind(auc,
                                   data.frame(Max_beta = max_beta,
                                              Min_beta = min_beta,
@@ -100,7 +102,9 @@ find_informative_regions <- function(tumor_table, control_table, auc, cores=1,
     regions_type[hyper_regions_idx] <- "hyper"
     regions_type[hypo_regions_idx] <- "hypo"
     diff_meth_regions_df$Region_type <- regions_type
-    diff_meth_regions_df$AUC[diff_meth_regions_df$eegions_type == "Hypo"] <- 1-diff_meth_regions_df$AUC
+    # rank hypo-methylated regions by distance from 0.5, as hyper-methylated ones
+    is_hypo <- diff_meth_regions_df$Region_type == "hypo"
+    diff_meth_regions_df$AUC[is_hypo] <- 1 - diff_meth_regions_df$AUC[is_hypo]
     diff_meth_regions_df <- diff_meth_regions_df[order(diff_meth_regions_df$AUC, decreasing = TRUE),]
 
     hyper_regions_df <- diff_meth_regions_df[diff_meth_regions_df$Region_type == "hyper",]
@@ -115,8 +119,8 @@ find_informative_regions <- function(tumor_table, control_table, auc, cores=1,
         regions <- regions[,columns]
     } else {
         if (method == "even") {
-            regions <- rbind(head(hyper_regions_df[hyper_regions_df$Keep_site,],max_regions/2),
-                             head(hypo_regions_df[hypo_regions_df$Keep_site,],max_regions/2))
+            regions <- rbind(head(hyper_regions_df, max_regions/2),
+                             head(hypo_regions_df, max_regions/2))
         } else if (method == "top") {
             regions <- rbind(hyper_regions_df, hypo_regions_df)
             regions <- regions[order(regions$AUC, decreasing = TRUE),]
@@ -131,6 +135,6 @@ find_informative_regions <- function(tumor_table, control_table, auc, cores=1,
         message(sprintf("* Retrieved hypo-methylated regions = %i", sum(regions$Region_type=="hypo")))
     }
     rownames(regions) <- NULL
-    message(sprintf("[%s] Done", Sys.time()))
+    message(sprintf("[%s] Done", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     return(regions)
 }

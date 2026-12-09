@@ -7,12 +7,14 @@
 single_AUC(scores, is_tumor)
 }
 \arguments{
-\item{scores}{integer vector (range 1-100)}
+\item{scores}{numeric vector of beta-values}
 
 \item{is_tumor}{logical vector (class labels)}
 }
 \description{
 Use Wilcoxon method to calculate AUC.
 }
-\keyword{\href{http://blog.revolutionanalytics.com/2017/03/auc-meets-u-stat.html}{http://blog.revolutionanalytics.com}}
+\references{
+\href{https://www.r-bloggers.com/2017/03/auc-meets-the-wilcoxon-mann-whitney-u-statistic/}{https://www.r-bloggers.com}
+}
 \keyword{internal}

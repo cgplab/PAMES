@@ -9,20 +9,21 @@ reduce_to_regions(
   cpg_sites,
   cpg_regions,
   min_CpGs = 3,
-  method = c("median", "mean")
+  method = c("mean", "median")
 )
 }
 \arguments{
-\item{beta_table}{A matrix of beta-values.}
+\item{beta_table}{A matrix of beta-values (range 0-1), rows matching \code{cpg_sites}.}
 
-\item{cpg_sites}{A data.frame reporting the genomic location of CpG sites.}
+\item{cpg_sites}{A data.frame reporting the genomic location of CpG sites
+(chromosome, position), one row per row of \code{beta_table}.}
 
 \item{cpg_regions}{A data.frame reporting the genomic location of genomic regions.}
 
 \item{min_CpGs}{An integer (default=3). Minimum number of CpG sites
 within a single genomic region (return NA otherwise).}
 
-\item{method}{Function to summarise a region: either `median` or `mean` (default=median).}
+\item{method}{Function to summarise a region: either `mean` (default) or `median`.}
 }
 \value{
 A matrix of beta values, each row corresponding to one region.

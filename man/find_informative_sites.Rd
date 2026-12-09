@@ -34,7 +34,9 @@ find_informative_sites(
 \item{max_sites}{Maximum number of sites to retrieve (half hyper-, half
 hypo-methylated) (default=20).}
 
-\item{min_distance}{Exclude sites located at less than `min_distance` from higher-ranking site (default = 1e6 bps).}
+\item{min_distance}{Exclude sites located at less than `min_distance` from a
+higher-ranking selected site (default = 1e6 bps). With methods "even" and
+"top", hyper- and hypo-methylated sites are spaced from each other too.}
 
 \item{percentiles}{A vector of length 2. Min and max percentiles to
 select sites with beta values outside hypo- and hyper-ranges (default = c(0,100);

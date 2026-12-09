@@ -5,20 +5,21 @@
 #' Different technologies retrieve DNA methylation levels of
 #' different CpG sites. This function makes possible a direct comparison.
 #'
-#' @param beta_table A matrix of beta-values.
-#' @param cpg_sites A data.frame reporting the genomic location of CpG sites.
+#' @param beta_table A matrix of beta-values (range 0-1), rows matching \code{cpg_sites}.
+#' @param cpg_sites A data.frame reporting the genomic location of CpG sites
+#' (chromosome, position), one row per row of \code{beta_table}.
 #' @param cpg_regions A data.frame reporting the genomic location of genomic regions.
 #' @param min_CpGs An integer (default=3). Minimum number of CpG sites
 #' within a single genomic region (return NA otherwise).
-#' @param method Function to summarise a region: either `median` or `mean` (default=median).
+#' @param method Function to summarise a region: either `mean` (default) or `median`.
 #' @return A matrix of beta values, each row corresponding to one region.
 #' @importFrom stats median
 #' @export
 #' @examples
 #' reduced_data <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands[1:10,])
-reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, method=c("median", "mean")){
+reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, method=c("mean", "median")){
 
-    message(sprintf("[%s] # Reduce to regions #", Sys.time()))
+    message(sprintf("[%s] # Reduce to regions #", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     # check parameters
     method <- match.arg(method)
     assertthat::assert_that(is.numeric(min_CpGs))
@@ -27,14 +28,16 @@ reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, 
     assertthat::assert_that(ncol(cpg_regions) >= 3)
     assertthat::assert_that(length(intersect(cpg_regions[[1]], cpg_sites[[1]])) > 0,
                             msg="No shared chromosomes between cpg_sites and cpg_regions. Check chromosome names.")
-    beta_table <- round(as.matrix(beta_table))
-    storage.mode(beta_table) <- "integer"
+    assertthat::assert_that(nrow(beta_table) == nrow(cpg_sites),
+                            msg="beta_table and cpg_sites must have the same number of rows (one per CpG site)")
+    beta_table <- as.matrix(beta_table)
+    assert_beta_scale(beta_table)
 
     if (ncol(cpg_regions) < 4) {
         cpg_regions[[4]] <- paste0("CpG_", seq_len(nrow(cpg_regions)))
     }
 
-    message(sprintf("[%s] Finding overlaps...",  Sys.time()))
+    message(sprintf("[%s] Finding overlaps...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     regions_range <- GenomicRanges::GRanges(seqnames = cpg_regions[[1]],
                                             ranges = IRanges::IRanges(start = cpg_regions[[2]],
                                                                       end = cpg_regions[[3]],
@@ -42,12 +45,12 @@ reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, 
     sites_range <- GenomicRanges::GRanges(cpg_sites[[1]], ranges = IRanges::IRanges(start=cpg_sites[[2]], width=1))
     overlaps <- GenomicRanges::findOverlaps(regions_range, sites_range)
     if (length(overlaps) == 0){
-        message(sprintf("[%s] No overlaps found",  Sys.time()))
+        message(sprintf("[%s] No overlaps found", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
         return(NULL)
     }
 
-    message(sprintf("[%s] Reducing beta values...",  Sys.time()))
-    reduced_table <- matrix(NA, length(regions_range), ncol(beta_table),
+    message(sprintf("[%s] Reducing beta values...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
+    reduced_table <- matrix(NA_real_, length(regions_range), ncol(beta_table),
                             dimnames = list(names(regions_range), colnames(beta_table)))
     # insert reduced beta values at appropriate positions (leave uncovered regions to NA)
 
@@ -58,21 +61,22 @@ reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, 
     above_thr_regions <- which(sapply(idx_list, length) >= min_CpGs)
 
     if (length(above_thr_regions) == 0){
-        message(sprintf("[%s] No region overlaps enough sites",  Sys.time()))
+        message(sprintf("[%s] No region overlaps enough sites", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
         return(reduced_table)
     }
 
+    idx_list <- idx_list[above_thr_regions]
     pb <- utils::txtProgressBar(max=length(idx_list), style=3, width=80)
-    reduced_data <- lapply(seq_along(idx_list[above_thr_regions]), function(i) {
+    reduced_data <- lapply(seq_along(idx_list), function(i) {
             utils::setTxtProgressBar(pb, i)
-            idx <- idx_list[[i]]
-            summarise_region(beta_table[idx,,drop = FALSE], min_CpGs, method)
+            summarise_region(beta_table[idx_list[[i]],,drop = FALSE], min_CpGs, method)
     })
     close(pb)
 
-    reduced_table[unique(query_hits)[above_thr_regions],] <- do.call(rbind, reduced_data)
+    # names of idx_list are the indexes of the overlapping regions
+    reduced_table[as.integer(names(idx_list)),] <- do.call(rbind, reduced_data)
 
-    message(sprintf("[%s] Done",  Sys.time()))
+    message(sprintf("[%s] Done", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     return(reduced_table)
 }
 
@@ -89,7 +93,7 @@ summarise_region <- function(x, n, method) {
     valid_sites <- which(rowSums(is.na(x)) != ncol(x))
     x <- x[valid_sites,,drop=FALSE]
     if (nrow(x) < n) {
-        return(rep(NA, ncol(x)))
+        return(rep(NA_real_, ncol(x)))
     } else if (method=="median"){
         return(apply(x, 2, median, na.rm = TRUE))
     } else if (method=="mean"){

@@ -11,6 +11,7 @@ An object of class \code{matrix} (inherits from \code{array}) with 4510 rows and
 bs_seq_toy_matrix
 }
 \description{
-Example of tumor and control beta values from Bisulphite Sequencing
+Example of tumor (columns 1-10) and control (columns 11-20) beta values
+(range 0-1) from Bisulphite Sequencing
 }
 \keyword{datasets}

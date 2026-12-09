@@ -2,6 +2,10 @@
 ^\.Rproj\.user$
 ^README\.Rmd$
 ^README-.*\.png$
-^data-raw/$
+^data-raw$
 ^TODO\.md$
 ^LICENSE\.md$
+^doc$
+^Meta$
+^install\.sh$
+^vignettes\.bak$

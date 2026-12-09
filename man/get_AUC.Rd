@@ -18,7 +18,7 @@ get_AUC(
 \item{control_table}{A matrix of beta-values from normal/control samples.}
 
 \item{max_NA_data}{At most this fraction of NAs (in tumor and control data
-independently) is permitted to calculate AUC of a site (default=1, i.e. only
+independently) is permitted to calculate AUC of a site (default=0, i.e. only
 sites without NAs).}
 
 \item{cores}{Number of cores for parallel computing.}

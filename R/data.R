@@ -1,25 +1,25 @@
 #' Illumina 27k BeadChip mapped to Genome Reference hg19
 #'
-#' Automatically loaded by \code{\link{select_informative_sites}}.
-#' @source \url{https://support.illumina.com/array/array_kits/infinium_humanmethylation27_beadchip_kit.html.html}
+#' Reference table for \code{\link{find_informative_sites}}.
+#' @source \url{https://emea.support.illumina.com/}
 "illumina27k_hg19"
 
 #' Illumina 27k BeadChip mapped to Genome Reference hg38
 #'
-#' Automatically loaded by \code{\link{select_informative_sites}}.
-#' @source \url{https://support.illumina.com/array/array_kits/infinium_humanmethylation27_beadchip_kit.html.html}
+#' Reference table for \code{\link{find_informative_sites}}.
+#' @source \url{https://emea.support.illumina.com/}
 "illumina27k_hg38"
 
-#' Illumina 27k BeadChip mapped to Genome Reference hg19
+#' Illumina 450k BeadChip mapped to Genome Reference hg19
 #'
-#' Automatically loaded by \code{\link{select_informative_sites}}.
-#' @source \url{https://support.illumina.com/array/array_kits/infinium_humanmethylation450_beadchip_kit.html.html}
+#' Reference table for \code{\link{find_informative_sites}}.
+#' @source \url{https://emea.support.illumina.com/}
 "illumina450k_hg19"
 
 #' Illumina 450k BeadChip mapped to Genome Reference hg38
 #'
-#' Automatically loaded by \code{\link{select_informative_sites}}.
-#' @source \url{https://support.illumina.com/array/array_kits/infinium_humanmethylation27_beadchip_kit.html.html}
+#' Reference table for \code{\link{find_informative_sites}}.
+#' @source \url{https://emea.support.illumina.com/}
 "illumina450k_hg38"
 
 #' Illumina Tumor Toy data
@@ -40,7 +40,8 @@
 
 #' BS-Seq Toy data
 #'
-#' Example of tumor and control beta values from Bisulphite Sequencing
+#' Example of tumor (columns 1-10) and control (columns 11-20) beta values
+#' (range 0-1) from Bisulphite Sequencing
 "bs_seq_toy_matrix"
 
 #' BS-Seq Toy sites

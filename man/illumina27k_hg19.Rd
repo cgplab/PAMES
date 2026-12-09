@@ -8,12 +8,12 @@
 An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 27578 rows and 4 columns.
 }
 \source{
-\url{https://support.illumina.com/array/array_kits/infinium_humanmethylation27_beadchip_kit.html.html}
+\url{https://emea.support.illumina.com/}
 }
 \usage{
 illumina27k_hg19
 }
 \description{
-Automatically loaded by \code{\link{select_informative_sites}}.
+Reference table for \code{\link{find_informative_sites}}.
 }
 \keyword{datasets}

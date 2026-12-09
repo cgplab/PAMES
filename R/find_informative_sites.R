@@ -16,7 +16,9 @@
 #' @param cores Number of parallel processes.
 #' @param max_sites Maximum number of sites to retrieve (half hyper-, half
 #' hypo-methylated) (default=20).
-#' @param min_distance Exclude sites located at less than `min_distance` from higher-ranking site (default = 1e6 bps).
+#' @param min_distance Exclude sites located at less than `min_distance` from a
+#' higher-ranking selected site (default = 1e6 bps). With methods "even" and
+#' "top", hyper- and hypo-methylated sites are spaced from each other too.
 #' @param percentiles A vector of length 2. Min and max percentiles to
 #' select sites with beta values outside hypo- and hyper-ranges (default = c(0,100);
 #' i.e. only min and max beta should be outside of ranges).
@@ -44,7 +46,7 @@ find_informative_sites <- function(tumor_table, control_table, auc, ref_table, c
                                    control_costraints = c(.30, .70),
                                    method = c("even", "top", "hyper", "hypo"), full_info=FALSE){
 
-    message(sprintf("[%s] # Find informative sites #", Sys.time()))
+    message(sprintf("[%s] # Find informative sites #", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
 
     # check parameters
     assertthat::assert_that(is.matrix(tumor_table))
@@ -69,6 +71,8 @@ find_informative_sites <- function(tumor_table, control_table, auc, ref_table, c
     assertthat::assert_that(length(hypo_range) == 2)
     assertthat::assert_that(length(control_costraints) == 2)
     assertthat::assert_that(length(percentiles) == 2)
+    assert_beta_scale(tumor_table)
+    assert_beta_scale(control_table)
 
     method <- match.arg(method)
     if (method == "even")
@@ -83,17 +87,18 @@ find_informative_sites <- function(tumor_table, control_table, auc, ref_table, c
     message(sprintf("- Percentiles: %g-%g", percentiles[1], percentiles[2]))
 
     # minimum and maximum beta per site
+    cores <- min(round(cores), parallel::detectCores())
     cl <- parallel::makeCluster(cores)
-    message(sprintf("[%s] Compute min-/max- beta scores...", Sys.time()))
+    on.exit(parallel::stopCluster(cl), add = TRUE)
+    message(sprintf("[%s] Compute min-/max- beta scores...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     min_beta <- suppressWarnings(parallel::parApply(cl, tumor_table, 1, quantile, probs = percentiles[1]/100, na.rm = TRUE))
     max_beta <- suppressWarnings(parallel::parApply(cl, tumor_table, 1, quantile, probs = percentiles[2]/100, na.rm = TRUE))
 
-    message(sprintf("[%s] Compute control interquartiles...", Sys.time()))
+    message(sprintf("[%s] Compute control interquartiles...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     lower_quart <- suppressWarnings(parallel::parApply(cl, control_table, 1, quantile, probs = .25, na.rm = TRUE))
     upper_quart <- suppressWarnings(parallel::parApply(cl, control_table, 1, quantile, probs = .75, na.rm = TRUE))
-    parallel::stopCluster(cl)
 
-    message(sprintf("[%s] Find sites...", Sys.time()))
+    message(sprintf("[%s] Find sites...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     diff_meth_sites_df <- cbind(auc,
                                 data.frame(Max_beta = max_beta,
                                            Min_beta = min_beta,
@@ -101,13 +106,22 @@ find_informative_sites <- function(tumor_table, control_table, auc, ref_table, c
                                            Lower_Quart = lower_quart,
                                            Chromosome = ref_table[[1]],
                                            Genomic_Coordinate = ref_table[[2]]))
-    hyper_sites_idx <- with(diff_meth_sites_df, which(AUC > .80 & Min_beta < hyper_range[1] & Max_beta > hyper_range[2] & Upper_Quart < control_costraints[1]))
-    hypo_sites_idx  <- with(diff_meth_sites_df, which(AUC < .20 & Min_beta < hypo_range[1]  & Max_beta > hypo_range[2]  & Lower_Quart > control_costraints[2]))
+    is_hyper <- with(diff_meth_sites_df, AUC > .80 & Min_beta < hyper_range[1] & Max_beta > hyper_range[2] & Upper_Quart < control_costraints[1])
+    is_hypo  <- with(diff_meth_sites_df, AUC < .20 & Min_beta < hypo_range[1]  & Max_beta > hypo_range[2]  & Lower_Quart > control_costraints[2])
+    # sites without a genomic location cannot be checked for distance: discard them
+    has_location <- has_genomic_location(diff_meth_sites_df$Chromosome, diff_meth_sites_df$Genomic_Coordinate)
+    n_no_location <- sum((is_hyper | is_hypo) & !has_location, na.rm = TRUE)
+    if (n_no_location > 0)
+        message(sprintf("* Discarded %i candidate sites without genomic location", n_no_location))
+    hyper_sites_idx <- which(is_hyper & has_location)
+    hypo_sites_idx  <- which(is_hypo & has_location)
     site_type <- rep("no_differences", nrow(auc))
     site_type[hyper_sites_idx] <- "hyper"
     site_type[hypo_sites_idx] <- "hypo"
     diff_meth_sites_df$Site_type <- site_type
-    diff_meth_sites_df$AUC[diff_meth_sites_df$Site_type == "Hypo"] <- 1-diff_meth_sites_df$AUC
+    # rank hypo-methylated sites by distance from 0.5, as hyper-methylated ones
+    is_hypo <- diff_meth_sites_df$Site_type == "hypo"
+    diff_meth_sites_df$AUC[is_hypo] <- 1 - diff_meth_sites_df$AUC[is_hypo]
     diff_meth_sites_df <- diff_meth_sites_df[order(diff_meth_sites_df$AUC, decreasing = TRUE),]
 
     hyper_sites_df <- diff_meth_sites_df[diff_meth_sites_df$Site_type == "hyper",]
@@ -128,54 +142,72 @@ find_informative_sites <- function(tumor_table, control_table, auc, ref_table, c
     } else {
         # filter sites and take selected number
         if (method == "even") {
-            sites <- rbind(head(hyper_sites_df[hyper_sites_df$Keep_site,],max_sites/2),
-                           head(hypo_sites_df[hypo_sites_df$Keep_site,],max_sites/2))
-        } else if (method == "top") {
+            # hyper- and hypo-methylated sites compete for the same positions,
+            # at most max_sites/2 of each type
             sites <- rbind(hyper_sites_df, hypo_sites_df)
             sites <- sites[order(sites$AUC, decreasing = TRUE),]
-            sites <- head(sites,max_sites)
+            sites <- sites[remove_close_sites(sites, max_sites, min_distance, max_per_type = max_sites/2),]
+            sites <- sites[order(sites$Site_type != "hyper"),]
+        } else if (method == "top") {
+            # hyper- and hypo-methylated sites compete for the same positions
+            sites <- rbind(hyper_sites_df, hypo_sites_df)
+            sites <- sites[order(sites$AUC, decreasing = TRUE),]
+            sites <- sites[remove_close_sites(sites, max_sites, min_distance),]
         } else if (method == "hyper") {
-            sites <- head(hyper_sites_df,max_sites)
+            sites <- head(hyper_sites_df[hyper_sites_df$Keep_site,], max_sites)
         } else if (method == "hypo") {
-            sites <- head(hypo_sites_df,max_sites)
+            sites <- head(hypo_sites_df[hypo_sites_df$Keep_site,], max_sites)
         }
         sites <- sites[c("Probe", "Site_type", "Chromosome", "Genomic_Coordinate")]
         message(sprintf("* Retrieved hyper-methylated sites = %i", sum(sites$Site_type=="hyper")))
         message(sprintf("* Retrieved hypo-methylated sites = %i", sum(sites$Site_type=="hypo")))
     }
     rownames(sites) <- NULL
-    message(sprintf("[%s] Done", Sys.time()))
+    message(sprintf("[%s] Done", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     return(sites)
 }
 
 #' Remove close sites
 #'
-#' @param sites_df A data.frame
-#' @param min_distanc A number
+#' Walk through sites (sorted by decreasing informativeness) and keep a site
+#' only if it lies on a different chromosome or at least \code{min_distance}
+#' bps away from every site kept so far. Stop when \code{max_sites} sites are kept.
+#' If \code{max_per_type} is finite, keep at most \code{max_per_type} sites of
+#' each \code{Site_type}.
+#'
+#' @param sites_df A data.frame with columns \code{Chromosome} and
+#' \code{Genomic_Coordinate}, sorted by decreasing informativeness.
+#' @param max_sites Maximum number of sites to keep.
+#' @param min_distance Minimum distance (bps) from previously kept sites on the same chromosome.
+#' @param max_per_type Maximum number of sites to keep per \code{Site_type} (default: no limit).
+#' @return A logical vector: TRUE for sites to keep. Sites without a genomic
+#' location are never kept.
 #' @keywords internal
-#' @importFrom stats dist
-#' @importFrom utils adist
-remove_close_sites <- function(sites_df, max_sites, min_distance){
-
+remove_close_sites <- function(sites_df, max_sites, min_distance, max_per_type = Inf){
+    chr <- sites_df$Chromosome
+    pos <- sites_df$Genomic_Coordinate
+    type <- if (is.finite(max_per_type)) sites_df$Site_type else rep("any", nrow(sites_df))
+    valid <- has_genomic_location(chr, pos)
     keep_sites <- logical(nrow(sites_df))
-    kept_sites <- 0
-    i <- 1
-    if (nrow(sites_df) > 0){
-        diff_chr <- as.matrix(adist(sites_df$Chromosome)) > 0
-        above_distance <- as.matrix(dist(sites_df$Genomic_Coordinate)) >= min_distance
-
-        keep_sites[1] <- TRUE
-        kept_sites <- kept_sites + 1
-        i <- i + 1
-    }
-    while (kept_sites < max_sites & i <= nrow(sites_df)){
-        check_all <- all(diff_chr[i, seq_len(i-1)] | above_distance[i, seq_len(i-1)])
-        check_all <- check_all[!is.na(check_all)]
-        if (length(check_all) > 0 & isTRUE(all(check_all))) {
+    kept <- integer(0)
+    for (i in which(valid)) {
+        if (length(kept) >= max_sites) break
+        if (sum(type[kept] == type[i]) >= max_per_type) next
+        if (all(chr[kept] != chr[i] | abs(pos[kept] - pos[i]) >= min_distance)) {
             keep_sites[i] <- TRUE
-            kept_sites <- kept_sites + 1
+            kept <- c(kept, i)
         }
-        i <- i + 1
     }
     return(keep_sites)
+}
+
+#' Check genomic locations
+#'
+#' @param chr Chromosome names.
+#' @param pos Genomic coordinates.
+#' @return A logical vector: FALSE for missing or unmapped locations
+#' (chromosome \code{NA}, \code{""} or \code{"*"}; negative or \code{NA} coordinate).
+#' @keywords internal
+has_genomic_location <- function(chr, pos) {
+    !is.na(chr) & !(as.character(chr) %in% c("", "*")) & !is.na(pos) & pos >= 0
 }

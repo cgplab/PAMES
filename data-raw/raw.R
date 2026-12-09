@@ -61,5 +61,5 @@ for (i in seq_len(N)){
 bs_seq_toy_sites <- tibble(chr = "1", pos = cpg_sites)
 dimnames(bs_seq_tumor_toy_matrix) <- list(paste0("chr1_", cpg_sites), paste0("tumor", seq_len(nsamples)))
 dimnames(bs_seq_control_toy_matrix) <- list(paste0("chr1_", cpg_sites), paste0("control", seq_len(nsamples)))
-bs_seq_toy_matrix <- round(cbind(bs_seq_tumor_toy_matrix, bs_seq_control_toy_matrix)*100)
+bs_seq_toy_matrix <- round(cbind(bs_seq_tumor_toy_matrix, bs_seq_control_toy_matrix), 2)
 use_data(bs_seq_toy_matrix, bs_seq_toy_sites, overwrite = TRUE)

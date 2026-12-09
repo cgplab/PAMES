@@ -7,11 +7,10 @@
 #' \code{\link{find_informative_sites}} (to retrieve sites of interest),
 #' and \code{\link{get_purity}} of tumor samples.
 #' When working with methylation data obtained with other technologies (such as Bisulphite Sequencing),
-#' users should must map their set of CpG sites to differentially methylated regions
-#' (such as CpG islands) using data \code{\link{reduce_to_regions}}, then
+#' users must map their set of CpG sites to differentially methylated regions
+#' (such as CpG islands) using \code{\link{reduce_to_regions}}, then
 #' \code{\link{get_AUC}}, \code{\link{find_informative_regions}} and finally
 #' \code{\link{get_purity}}.
-#
-#' @docType package
-#' @name PAMES
-NULL
+#'
+#' @keywords internal
+"_PACKAGE"

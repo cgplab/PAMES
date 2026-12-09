@@ -18,19 +18,26 @@ get_purity <- function(tumor_table, info_sites) {
     # check parameters
     assertthat::assert_that(is.matrix(tumor_table))
     assertthat::assert_that(is.data.frame(info_sites))
+    assertthat::assert_that(all(c("Probe", "Site_type") %in% colnames(info_sites)) ||
+                            all(c("Probe", "Region_type") %in% colnames(info_sites)),
+                            msg = "info_sites must have columns 'Probe' and 'Site_type' (or 'Region_type')")
+    assert_beta_scale(tumor_table)
 
-    message(sprintf("[%s] # Calculate purity #", Sys.time()))
+    message(sprintf("[%s] # Calculate purity #", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
 
-    hyper_sites <- info_sites$Probe[info_sites$Site_type=="hyper"]
-    hypo_sites  <- info_sites$Probe[info_sites$Site_type=="hypo"]
+    type <- if ("Site_type" %in% colnames(info_sites)) info_sites$Site_type else info_sites$Region_type
+    hyper_sites <- info_sites$Probe[type=="hyper"]
+    hypo_sites  <- info_sites$Probe[type=="hypo"]
     hyper_sites <- intersect(hyper_sites, rownames(tumor_table))
     hypo_sites  <- intersect(hypo_sites, rownames(tumor_table))
 
     message(sprintf("- Using %i hyper- and %i hypo-methylated sites",
                     length(hyper_sites), length(hypo_sites)))
-    beta_values <- rbind(tumor_table[hyper_sites,], 1-tumor_table[hypo_sites,])
+    if (length(hyper_sites) + length(hypo_sites) == 0)
+        warning("None of the informative sites is present in tumor_table: purity is NA")
+    beta_values <- rbind(tumor_table[hyper_sites,,drop=FALSE], 1-tumor_table[hypo_sites,,drop=FALSE])
     Purity <- apply(beta_values, 2, median, na.rm = TRUE)
     purity_df <- data.frame(Sample=colnames(tumor_table), Purity)
-    message(sprintf("[%s] Done",  Sys.time()))
+    message(sprintf("[%s] Done",  format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     return(purity_df)
 }

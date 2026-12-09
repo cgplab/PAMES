@@ -4,14 +4,27 @@
 \alias{remove_close_sites}
 \title{Remove close sites}
 \usage{
-remove_close_sites(sites_df, max_sites, min_distance)
+remove_close_sites(sites_df, max_sites, min_distance, max_per_type = Inf)
 }
 \arguments{
-\item{sites_df}{A data.frame}
+\item{sites_df}{A data.frame with columns \code{Chromosome} and
+\code{Genomic_Coordinate}, sorted by decreasing informativeness.}
 
-\item{min_distanc}{A number}
+\item{max_sites}{Maximum number of sites to keep.}
+
+\item{min_distance}{Minimum distance (bps) from previously kept sites on the same chromosome.}
+
+\item{max_per_type}{Maximum number of sites to keep per \code{Site_type} (default: no limit).}
+}
+\value{
+A logical vector: TRUE for sites to keep. Sites without a genomic
+location are never kept.
 }
 \description{
-Remove close sites
+Walk through sites (sorted by decreasing informativeness) and keep a site
+only if it lies on a different chromosome or at least \code{min_distance}
+bps away from every site kept so far. Stop when \code{max_sites} sites are kept.
+If \code{max_per_type} is finite, keep at most \code{max_per_type} sites of
+each \code{Site_type}.
 }
 \keyword{internal}

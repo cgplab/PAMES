@@ -1,3 +1,21 @@
+# PAMES v3.1.0
+Bug fixes:
+- `get_AUC`: `max_NA_data` filter was inverted (kept sites with *more* missing values than allowed);
+- `find_informative_sites`/`find_informative_regions`: hypo-methylated sites were ranked least-informative first and never selected by `method="top"`;
+- `find_informative_regions`: the default `method="even"` always returned zero regions;
+- `reduce_to_regions`: values were assigned to the wrong regions whenever a region had fewer than `min_CpGs` sites, and beta-values were rounded to 0/1;
+- `find_informative_sites`: a candidate site without genomic location (e.g. the 1,600 unmapped probes of `illumina27k_hg19`) caused all lower-ranking sites to be discarded; sites without location (`NA`, `"*"`, negative coordinate) are now excluded from the selection;
+- `find_informative_sites`: `min_distance` is now checked only against sites already kept (previously a discarded site could still exclude lower-ranking sites, e.g. sites spaced 600 kb apart were reduced to just the first one);
+- `find_informative_sites`: `min_distance` is now applied also with methods `"top"`, `"hyper"` and `"hypo"` (previously only with `"even"`);
+- `find_informative_sites`: with methods `"even"` and `"top"`, `min_distance` is checked between hyper- and hypo-methylated sites too (previously the two types were spaced independently);
+- `get_purity`: now works with a single sample and with the output of `find_informative_regions` (`Region_type` column).
+
+Other changes:
+- all functions now require beta-values in the range 0-1 and fail on percentages; `bs_seq_toy_matrix` is now stored as beta-values;
+- `reduce_to_regions` checks that `beta_table` and `cpg_sites` have the same number of rows; default `method` is now `"mean"`;
+- parallel clusters are always stopped, also on error;
+- GenomicRanges, IRanges and S4Vectors are back in `Imports`.
+
 # PAMES v3.0.0 aka PAMES2
 PAMES has been completely rewritten to work with our new framework [MiMeSis](https://github.com/cgplab/MIMESIS)
 Major changes:

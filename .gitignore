@@ -4,3 +4,6 @@
 .Ruserdata
 install.sh
 *.un~
+inst/doc
+/doc/
+/Meta/
