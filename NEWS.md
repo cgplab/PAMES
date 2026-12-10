@@ -1,3 +1,7 @@
+# PAMES v.3.2.0
+- `cpg_islands` has been renamed `cpg_islands_hg19` and island ids no longer contain "_" (e.g. `CpG:_116` -> `CpG:116`); `cpg_islands` is kept as an alias of `cpg_islands_hg19` for backward compatibility;
+- new dataset `cpg_islands_hg38`: UCSC CpG islands for hg38 (chromosomes chr1-chr22, chrX, chrY)
+
 # PAMES v3.1.0
 Bug fixes:
 - `get_AUC`: `max_NA_data` filter was inverted (kept sites with *more* missing values than allowed);

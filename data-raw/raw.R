@@ -1,5 +1,4 @@
-library(readr)
-library(dplyr)
+library(tidyverse)
 library(magrittr)
 library(devtools)
 
@@ -28,7 +27,21 @@ use_data(illumina450k_hg19, overwrite=T)
 use_data(illumina27k_hg38, overwrite=T)
 use_data(illumina450k_hg38, overwrite=T)
 
+# CpG islands (UCSC cpgIslandExt; coordinates as in the UCSC table: 0-based start, 1-based end)
+# hg19: previously distributed as `cpg_islands` (downloaded 2016-03-01)
 load("../data/cpg_islands.rda")
+cpg_islands$id <- gsub("_", "", cpg_islands$id)
+cpg_islands_hg19 <- cpg_islands
+# hg38: downloaded from https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cpgIslandExt.txt.gz
+# keep only chr1-22, X, Y; same format as cpg_islands_hg19
+cpg_islands_hg38 <- read_tsv("cpgIslandExt.hg38.bed", col_names = c("chr", "start", "end", "id"),
+                             col_types = "ciic")
+cpg_islands_hg38 %<>%
+  filter(grepl("^chr([0-9]+|X|Y)$", chr)) %>%
+  mutate(id = gsub(" ", "", id)) %>%
+  arrange(factor(chr, levels = str_c("chr", c(1:22, "X", "Y"))), start)
+use_data(cpg_islands_hg19, cpg_islands_hg38, cpg_islands, overwrite = TRUE)
+
 N <- 1000 # first N islands
 bs_seq_tumor_toy_matrix <- c()
 bs_seq_control_toy_matrix <- c()
@@ -37,7 +50,7 @@ nsamples <- 10 # columns
 cpg_islands_names <- c()
 i <- 1
 for (i in seq_len(N)){
-  island <- cpg_islands_df[i,]
+  island <- cpg_islands_hg19[i,]
   cpg_islands_names <- c(cpg_islands_names, paste(island, collapse = "-"))
   min_x <- island$start
   max_x <- island$end

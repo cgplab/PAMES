@@ -63,7 +63,7 @@ beta-values given by \code{control_costraints}.  Regions are divided into
 respect to the average beta-score of normal samples.
 }
 \examples{
-reduced_data <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands[1:1000,])
+reduced_data <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands_hg19[1:1000,])
 auc_data <- get_AUC(reduced_data[,1:10], reduced_data[,11:20])
 info_regions <- find_informative_regions(reduced_data[,1:10], reduced_data[,11:20], auc_data)
 }

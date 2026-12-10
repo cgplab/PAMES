@@ -10,7 +10,7 @@ test_that("find_informative_regions retrieves the most informative regions", {
 })
 
 test_that("find_informative_regions works on toy data", {
-    reduced_data <- suppressMessages(reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands))
+    reduced_data <- suppressMessages(reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands_hg19))
     reduced_tumor <- reduced_data[, 1:10]
     reduced_control <- reduced_data[, 11:20]
     auc <- suppressMessages(get_AUC(reduced_tumor, reduced_control, cores = 2))

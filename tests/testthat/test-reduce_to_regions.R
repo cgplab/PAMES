@@ -27,12 +27,12 @@ test_that("reduce_to_regions checks its input", {
                  "beta-values")
     expect_error(suppressMessages(reduce_to_regions(matrix(c(.1, .2)), data.frame(chr = "1", pos = 1:3), rg)),
                  "same number of rows")
-    expect_error(suppressMessages(reduce_to_regions(tumor_toy_data, illumina27k_hg38, cpg_islands)), "No shared chromosomes")
+    expect_error(suppressMessages(reduce_to_regions(tumor_toy_data, illumina27k_hg38, cpg_islands_hg19)), "No shared chromosomes")
 })
 
 test_that("reduce_to_regions works on toy data", {
-    reduced_data <- suppressMessages(reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands))
+    reduced_data <- suppressMessages(reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands_hg19))
     expect_true(is.matrix(reduced_data))
-    expect_equal(nrow(reduced_data), nrow(cpg_islands))
+    expect_equal(nrow(reduced_data), nrow(cpg_islands_hg19))
     expect_true(all(reduced_data >= 0 & reduced_data <= 1, na.rm = TRUE))
 })

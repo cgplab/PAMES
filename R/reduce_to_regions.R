@@ -16,7 +16,7 @@
 #' @importFrom stats median
 #' @export
 #' @examples
-#' reduced_data <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands[1:10,])
+#' reduced_data <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands_hg19[1:10,])
 reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, method=c("mean", "median")){
 
     message(sprintf("[%s] # Reduce to regions #", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))

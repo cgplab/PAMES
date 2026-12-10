@@ -35,5 +35,5 @@ Different technologies retrieve DNA methylation levels of
 different CpG sites. This function makes possible a direct comparison.
 }
 \examples{
-reduced_data <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands[1:10,])
+reduced_data <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites, cpg_islands_hg19[1:10,])
 }
