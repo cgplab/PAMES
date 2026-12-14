@@ -10,7 +10,10 @@ A tibble with 27,949 rows and 4 columns:
   \item{chr}{chromosome, without the "chr" prefix (e.g. "1", "X")}
   \item{start}{start position, as in the UCSC table (0-based)}
   \item{end}{end position (1-based, inclusive)}
-  \item{id}{island name, "CpG:" followed by the number of CpGs in the island}
+  \item{n_sites}{number of CpG sites in the island (UCSC "name" field,
+    \code{"CpG: <n>"}). Up to PAMES v3.x this column was called \code{id}, but
+    it is not an identifier: \code{\link{reduce_to_regions}} used it as region
+    name, so different islands with the same number of sites were merged.}
 }
 }
 \source{

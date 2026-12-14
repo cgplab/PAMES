@@ -1,25 +1,93 @@
 #' Illumina 27k BeadChip mapped to Genome Reference hg19
 #'
-#' Reference table for \code{\link{find_informative_sites}}.
-#' @source \url{https://emea.support.illumina.com/}
+#' Reference table for \code{\link{find_informative_sites}}. One row per CpG
+#' (\code{cg}) probe. Genomic coordinates from the Zhou lab InfiniumAnnotation
+#' manifests (Zhou et al., Nucleic Acids Res 2017); gene and CpG island
+#' annotation from the Bioconductor package \pkg{annotatr}, with
+#' genes from UCSC knownGene (\pkg{TxDb.Hsapiens.UCSC.hg19.knownGene}, \pkg{org.Hs.eg.db}) and UCSC CpG islands.
+#' @format A data frame with columns:
+#' \describe{
+#'   \item{Chromosome}{chromosome, without the "chr" prefix (e.g. "1", "X")}
+#'   \item{Genomic_Coordinate}{1-based position of the C of the CpG}
+#'   \item{Probe}{Illumina probe id}
+#'   \item{Gene_Symbol}{symbols of all genes whose \pkg{annotatr} basic gene features
+#'     (promoters, 1-5 kb upstream of the TSS, 5'UTRs, exons, introns, 3'UTRs)
+#'     overlap the probe, deduplicated and separated by ";" (\code{NA} if none)}
+#'   \item{CpG_Feature}{CpG island context: \code{islands}, \code{shores},
+#'     \code{shelves} or \code{inter} (open sea)}
+#' }
+#' Probes without a genomic location have \code{NA} annotation.
+#' @source \url{https://github.com/zhou-lab/InfiniumAnnotationV1},
+#'   \url{https://bioconductor.org/packages/annotatr}
 "illumina27k_hg19"
 
 #' Illumina 27k BeadChip mapped to Genome Reference hg38
 #'
-#' Reference table for \code{\link{find_informative_sites}}.
-#' @source \url{https://emea.support.illumina.com/}
+#' Reference table for \code{\link{find_informative_sites}}. One row per CpG
+#' (\code{cg}) probe. Genomic coordinates from the Zhou lab InfiniumAnnotation
+#' manifests (Zhou et al., Nucleic Acids Res 2017); gene and CpG island
+#' annotation from the Bioconductor package \pkg{annotatr}, with
+#' genes from UCSC knownGene (\pkg{TxDb.Hsapiens.UCSC.hg38.knownGene}, \pkg{org.Hs.eg.db}) and UCSC CpG islands.
+#' @format A data frame with columns:
+#' \describe{
+#'   \item{Chromosome}{chromosome, with the "chr" prefix (e.g. "chr1", "chrX")}
+#'   \item{Genomic_Coordinate}{1-based position of the C of the CpG}
+#'   \item{Probe}{Illumina probe id}
+#'   \item{Gene_Symbol}{symbols of all genes whose \pkg{annotatr} basic gene features
+#'     (promoters, 1-5 kb upstream of the TSS, 5'UTRs, exons, introns, 3'UTRs)
+#'     overlap the probe, deduplicated and separated by ";" (\code{NA} if none)}
+#'   \item{CpG_Feature}{CpG island context: \code{islands}, \code{shores},
+#'     \code{shelves} or \code{inter} (open sea)}
+#' }
+#' Probes without a genomic location have \code{NA} annotation.
+#' @source \url{https://github.com/zhou-lab/InfiniumAnnotationV1},
+#'   \url{https://bioconductor.org/packages/annotatr}
 "illumina27k_hg38"
 
 #' Illumina 450k BeadChip mapped to Genome Reference hg19
 #'
-#' Reference table for \code{\link{find_informative_sites}}.
-#' @source \url{https://emea.support.illumina.com/}
+#' Reference table for \code{\link{find_informative_sites}}. One row per CpG
+#' (\code{cg}) probe. Genomic coordinates from the Zhou lab InfiniumAnnotation
+#' manifests (Zhou et al., Nucleic Acids Res 2017); gene and CpG island
+#' annotation from the Bioconductor package \pkg{annotatr}, with
+#' genes from UCSC knownGene (\pkg{TxDb.Hsapiens.UCSC.hg19.knownGene}, \pkg{org.Hs.eg.db}) and UCSC CpG islands.
+#' @format A data frame with columns:
+#' \describe{
+#'   \item{Chromosome}{chromosome, without the "chr" prefix (e.g. "1", "X")}
+#'   \item{Genomic_Coordinate}{1-based position of the C of the CpG}
+#'   \item{Probe}{Illumina probe id}
+#'   \item{Gene_Symbol}{symbols of all genes whose \pkg{annotatr} basic gene features
+#'     (promoters, 1-5 kb upstream of the TSS, 5'UTRs, exons, introns, 3'UTRs)
+#'     overlap the probe, deduplicated and separated by ";" (\code{NA} if none)}
+#'   \item{CpG_Feature}{CpG island context: \code{islands}, \code{shores},
+#'     \code{shelves} or \code{inter} (open sea)}
+#' }
+#' Probes without a genomic location have \code{NA} annotation.
+#' @source \url{https://github.com/zhou-lab/InfiniumAnnotationV1},
+#'   \url{https://bioconductor.org/packages/annotatr}
 "illumina450k_hg19"
 
 #' Illumina 450k BeadChip mapped to Genome Reference hg38
 #'
-#' Reference table for \code{\link{find_informative_sites}}.
-#' @source \url{https://emea.support.illumina.com/}
+#' Reference table for \code{\link{find_informative_sites}}. One row per CpG
+#' (\code{cg}) probe. Genomic coordinates from the Zhou lab InfiniumAnnotation
+#' manifests (Zhou et al., Nucleic Acids Res 2017); gene and CpG island
+#' annotation from the Bioconductor package \pkg{annotatr}, with
+#' genes from UCSC knownGene (\pkg{TxDb.Hsapiens.UCSC.hg38.knownGene}, \pkg{org.Hs.eg.db}) and UCSC CpG islands.
+#' @format A data frame with columns:
+#' \describe{
+#'   \item{Chromosome}{chromosome, with the "chr" prefix (e.g. "chr1", "chrX")}
+#'   \item{Genomic_Coordinate}{1-based position of the C of the CpG}
+#'   \item{Probe}{Illumina probe id}
+#'   \item{Gene_Symbol}{symbols of all genes whose \pkg{annotatr} basic gene features
+#'     (promoters, 1-5 kb upstream of the TSS, 5'UTRs, exons, introns, 3'UTRs)
+#'     overlap the probe, deduplicated and separated by ";" (\code{NA} if none)}
+#'   \item{CpG_Feature}{CpG island context: \code{islands}, \code{shores},
+#'     \code{shelves} or \code{inter} (open sea)}
+#' }
+#' Probes without a genomic location have \code{NA} annotation.
+#' @source \url{https://github.com/zhou-lab/InfiniumAnnotationV1},
+#'   \url{https://bioconductor.org/packages/annotatr}
 "illumina450k_hg38"
 
 #' Illumina Tumor Toy data
@@ -45,7 +113,10 @@
 #'   \item{chr}{chromosome, without the "chr" prefix (e.g. "1", "X")}
 #'   \item{start}{start position, as in the UCSC table (0-based)}
 #'   \item{end}{end position (1-based, inclusive)}
-#'   \item{id}{island name, "CpG:" followed by the number of CpGs in the island}
+#'   \item{n_sites}{number of CpG sites in the island (UCSC "name" field,
+#'     \code{"CpG: <n>"}). Up to PAMES v3.x this column was called \code{id}, but
+#'     it is not an identifier: \code{\link{reduce_to_regions}} used it as region
+#'     name, so different islands with the same number of sites were merged.}
 #' }
 #' @seealso \code{\link{cpg_islands_hg38}}
 #' @source \url{https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/cpgIslandExt.txt.gz}
@@ -66,7 +137,10 @@
 #'   \item{chr}{chromosome, without the "chr" prefix (e.g. "1", "X")}
 #'   \item{start}{start position, as in the UCSC table (0-based)}
 #'   \item{end}{end position (1-based, inclusive)}
-#'   \item{id}{island name, "CpG:" followed by the number of CpGs in the island}
+#'   \item{n_sites}{number of CpG sites in the island (UCSC "name" field,
+#'     \code{"CpG: <n>"}). Up to PAMES v3.x this column was called \code{id}, but
+#'     it is not an identifier: \code{\link{reduce_to_regions}} used it as region
+#'     name, so different islands with the same number of sites were merged.}
 #' }
 #' @seealso \code{\link{cpg_islands_hg19}}
 #' @source \url{https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cpgIslandExt.txt.gz}

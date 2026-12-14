@@ -1,6 +1,32 @@
-# PAMES v.3.2.0
-- `cpg_islands` has been renamed `cpg_islands_hg19` and island ids no longer contain "_" (e.g. `CpG:_116` -> `CpG:116`); `cpg_islands` is kept as an alias of `cpg_islands_hg19` for backward compatibility;
-- new dataset `cpg_islands_hg38`: UCSC CpG islands for hg38 (chromosomes chr1-chr22, chrX, chrY)
+# PAMES v4.0.0
+- **bug fix**: the 4th column of `cpg_islands` (`id`, e.g. `CpG:_116`) is not
+  an island identifier but the number of CpG sites in the island;
+  `reduce_to_regions` used it as region name, so different islands with the same
+  number of sites got the same name and were merged downstream (e.g. by
+  `find_informative_regions`/`get_purity`). The column is now an integer
+  `n_sites`, and `reduce_to_regions` now always names regions by their
+  coordinates, `chr:start-end` (the 4th column of `cpg_regions`, if any, is
+  ignored);
+- `cpg_islands` has been renamed `cpg_islands_hg19`; `cpg_islands` is kept as an
+  alias of `cpg_islands_hg19` for backward compatibility;
+- new dataset `cpg_islands_hg38`: UCSC CpG islands for hg38 (chromosomes
+  chr1-chr22, chrX, chrY)
+- `illumina27k_hg19`, `illumina27k_hg38`, `illumina450k_hg19`,
+  `illumina450k_hg38`: genomic coordinates now come from the Zhou lab
+  InfiniumAnnotation manifests; probes previously without location now have one
+  (1,600 in `illumina27k_hg19`, 544 in `illumina27k_hg38`, 5,069 in
+  `illumina450k_hg38`), 101 multi-mapping probes have a different location (66 in
+  `illumina450k_hg19`, 35 in `illumina450k_hg38`), all other coordinates are
+  unchanged;
+- **breaking**: the annotation columns of the four Illumina tables have been
+  replaced by annotations built with `annotatr`; all four tables now have the
+  same columns `Chromosome`, `Genomic_Coordinate`, `Probe`, `Gene_Symbol`,
+  `CpG_Feature`. `Gene_Symbol` lists, deduplicated, all genes whose basic gene
+  features (promoters, 1-5 kb upstream, UTRs, exons, introns) overlap the probe
+  (UCSC knownGene for both hg19 and hg38, instead of Illumina/GENCODE v22);
+  `CpG_Feature` is the CpG island context. The hg38 columns `Gene_Type`,
+  `Transcript_ID`, `Position_to_TSS`, `CGI_Coordinate` and `Feature_Type` have
+  been removed;
 
 # PAMES v3.1.0
 Bug fixes:
@@ -20,7 +46,7 @@ Other changes:
 - parallel clusters are always stopped, also on error;
 - GenomicRanges, IRanges and S4Vectors are back in `Imports`.
 
-# PAMES v3.0.0 aka PAMES2
+# PAMES v3.0.0
 PAMES has been completely rewritten to work with our new framework [MiMeSis](https://github.com/cgplab/MIMESIS)
 Major changes:
 - all functions now return a data.frame instead of a vector: according to our experience, data.frames integrate better with pipelines;

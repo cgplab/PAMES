@@ -8,7 +8,9 @@
 #' @param beta_table A matrix of beta-values (range 0-1), rows matching \code{cpg_sites}.
 #' @param cpg_sites A data.frame reporting the genomic location of CpG sites
 #' (chromosome, position), one row per row of \code{beta_table}.
-#' @param cpg_regions A data.frame reporting the genomic location of genomic regions.
+#' @param cpg_regions A data.frame reporting the genomic location of genomic regions
+#' (chromosome, start, end); other columns are ignored. Regions are named
+#' \code{chr:start-end}.
 #' @param min_CpGs An integer (default=3). Minimum number of CpG sites
 #' within a single genomic region (return NA otherwise).
 #' @param method Function to summarise a region: either `mean` (default) or `median`.
@@ -33,15 +35,14 @@ reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, 
     beta_table <- as.matrix(beta_table)
     assert_beta_scale(beta_table)
 
-    if (ncol(cpg_regions) < 4) {
-        cpg_regions[[4]] <- paste0("CpG_", seq_len(nrow(cpg_regions)))
-    }
+    # region names from coordinates, so that they are unique (different regions are never merged downstream)
+    region_names <- paste0(cpg_regions[[1]], ":", cpg_regions[[2]], "-", cpg_regions[[3]])
 
     message(sprintf("[%s] Finding overlaps...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     regions_range <- GenomicRanges::GRanges(seqnames = cpg_regions[[1]],
                                             ranges = IRanges::IRanges(start = cpg_regions[[2]],
                                                                       end = cpg_regions[[3]],
-                                                                      names = cpg_regions[[4]]))
+                                                                      names = region_names))
     sites_range <- GenomicRanges::GRanges(cpg_sites[[1]], ranges = IRanges::IRanges(start=cpg_sites[[2]], width=1))
     overlaps <- GenomicRanges::findOverlaps(regions_range, sites_range)
     if (length(overlaps) == 0){

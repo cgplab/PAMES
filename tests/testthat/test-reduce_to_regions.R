@@ -11,14 +11,14 @@ test_that("reduce_to_regions keeps beta-values and assigns them to the right reg
     beta <- matrix(c(.1, .2, .3, .5, .7, .8, .9), 7, 1, dimnames = list(NULL, "s"))
     st <- data.frame(chr = "1", pos = c(5, 6, 7, 50, 105, 106, 107))
     red <- suppressMessages(reduce_to_regions(beta, st, rg, min_CpGs = 2))
-    expect_equal(red[, "s"], c(A = .2, B = NA, C = .8))
+    expect_equal(red[, "s"], c(`1:1-10` = .2, `1:40-60` = NA, `1:100-110` = .8))
     # A has too few sites
     st2 <- data.frame(chr = "1", pos = c(5, 45, 46, 47, 105, 106, 107))
     beta2 <- matrix(c(.1, .2, .3, .7, .7, .8, .9), 7, 1, dimnames = list(NULL, "s"))
     red2 <- suppressMessages(reduce_to_regions(beta2, st2, rg, min_CpGs = 2))
-    expect_equal(red2[, "s"], c(A = NA, B = .4, C = .8))
+    expect_equal(red2[, "s"], c(`1:1-10` = NA, `1:40-60` = .4, `1:100-110` = .8))
     red3 <- suppressMessages(reduce_to_regions(beta2, st2, rg, min_CpGs = 2, method = "median"))
-    expect_equal(red3[, "s"], c(A = NA, B = .3, C = .8))
+    expect_equal(red3[, "s"], c(`1:1-10` = NA, `1:40-60` = .3, `1:100-110` = .8))
 })
 
 test_that("reduce_to_regions checks its input", {
@@ -35,4 +35,12 @@ test_that("reduce_to_regions works on toy data", {
     expect_true(is.matrix(reduced_data))
     expect_equal(nrow(reduced_data), nrow(cpg_islands_hg19))
     expect_true(all(reduced_data >= 0 & reduced_data <= 1, na.rm = TRUE))
+})
+
+test_that("reduce_to_regions names regions by coordinates, ignoring the 4th column", {
+    rg <- data.frame(chr = "1", start = c(1, 100), end = c(10, 110), n_sites = 3L)
+    beta <- matrix(c(.1, .2, .3, .7, .8, .9), 6, 1, dimnames = list(NULL, "s"))
+    st <- data.frame(chr = "1", pos = c(5, 6, 7, 105, 106, 107))
+    red <- suppressMessages(reduce_to_regions(beta, st, rg, min_CpGs = 2))
+    expect_equal(red[, "s"], c(`1:1-10` = .2, `1:100-110` = .8))
 })

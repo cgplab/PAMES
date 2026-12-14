@@ -18,7 +18,9 @@ reduce_to_regions(
 \item{cpg_sites}{A data.frame reporting the genomic location of CpG sites
 (chromosome, position), one row per row of \code{beta_table}.}
 
-\item{cpg_regions}{A data.frame reporting the genomic location of genomic regions.}
+\item{cpg_regions}{A data.frame reporting the genomic location of genomic regions
+(chromosome, start, end); other columns are ignored. Regions are named
+\code{chr:start-end}.}
 
 \item{min_CpGs}{An integer (default=3). Minimum number of CpG sites
 within a single genomic region (return NA otherwise).}

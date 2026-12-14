@@ -5,15 +5,31 @@
 \alias{illumina450k_hg19}
 \title{Illumina 450k BeadChip mapped to Genome Reference hg19}
 \format{
-An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 482421 rows and 4 columns.
+A data frame with columns:
+\describe{
+  \item{Chromosome}{chromosome, without the "chr" prefix (e.g. "1", "X")}
+  \item{Genomic_Coordinate}{1-based position of the C of the CpG}
+  \item{Probe}{Illumina probe id}
+  \item{Gene_Symbol}{symbols of all genes whose \pkg{annotatr} basic gene features
+    (promoters, 1-5 kb upstream of the TSS, 5'UTRs, exons, introns, 3'UTRs)
+    overlap the probe, deduplicated and separated by ";" (\code{NA} if none)}
+  \item{CpG_Feature}{CpG island context: \code{islands}, \code{shores},
+    \code{shelves} or \code{inter} (open sea)}
+}
+Probes without a genomic location have \code{NA} annotation.
 }
 \source{
-\url{https://emea.support.illumina.com/}
+\url{https://github.com/zhou-lab/InfiniumAnnotationV1},
+  \url{https://bioconductor.org/packages/annotatr}
 }
 \usage{
 illumina450k_hg19
 }
 \description{
-Reference table for \code{\link{find_informative_sites}}.
+Reference table for \code{\link{find_informative_sites}}. One row per CpG
+(\code{cg}) probe. Genomic coordinates from the Zhou lab InfiniumAnnotation
+manifests (Zhou et al., Nucleic Acids Res 2017); gene and CpG island
+annotation from the Bioconductor package \pkg{annotatr}, with
+genes from UCSC knownGene (\pkg{TxDb.Hsapiens.UCSC.hg19.knownGene}, \pkg{org.Hs.eg.db}) and UCSC CpG islands.
 }
 \keyword{datasets}
