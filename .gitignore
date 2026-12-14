@@ -7,3 +7,4 @@ install.sh
 inst/doc
 /doc/
 /Meta/
+data-raw/HM*.manifest.tsv.gz

@@ -1,3 +1,6 @@
+# PAMES v4.0.1
+- move from xz to bgzip2 for faster download
+- untrack manifest files
 # PAMES v4.0.0
 - **bug fix**: the 4th column of `cpg_islands` (`id`, e.g. `CpG:_116`) is not
   an island identifier but the number of CpG sites in the island;
