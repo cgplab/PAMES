@@ -5,11 +5,15 @@
 #' Different technologies retrieve DNA methylation levels of
 #' different CpG sites. This function makes possible a direct comparison.
 #'
-#' @param beta_table A matrix of beta-values (range 0-1), rows matching \code{cpg_sites}.
+#' @param beta_table A matrix of beta-values (range 0-1).
 #' @param cpg_sites A data.frame reporting the genomic location of CpG sites
-#' (chromosome, position), one row per row of \code{beta_table}.
+#' (chromosome, position). Coordinates must be whole numbers. Sites are matched by
+#' name: column \code{Probe} must report the row names of \code{beta_table} (in any
+#' order). Without it, rows must be in the same order. Sites without a genomic
+#' location are ignored.
 #' @param cpg_regions A data.frame reporting the genomic location of genomic regions
-#' (chromosome, start, end); other columns are ignored. Regions are named
+#' (chromosome, start, end); other columns are ignored. Coordinates must be
+#' whole numbers. Regions are named
 #' \code{chr:start-end}.
 #' @param min_CpGs An integer (default=3). Minimum number of CpG sites
 #' within a single genomic region (return NA otherwise).
@@ -30,13 +34,20 @@ reduce_to_regions <- function(beta_table, cpg_sites, cpg_regions, min_CpGs = 3, 
     assertthat::assert_that(ncol(cpg_regions) >= 3)
     assertthat::assert_that(length(intersect(cpg_regions[[1]], cpg_sites[[1]])) > 0,
                             msg="No shared chromosomes between cpg_sites and cpg_regions. Check chromosome names.")
-    assertthat::assert_that(nrow(beta_table) == nrow(cpg_sites),
-                            msg="beta_table and cpg_sites must have the same number of rows (one per CpG site)")
+    assert_coordinates(cpg_sites[[2]], "Coordinates of cpg_sites")
+    assert_coordinates(cpg_regions[[2]], "Start coordinates of cpg_regions")
+    assert_coordinates(cpg_regions[[3]], "End coordinates of cpg_regions")
     beta_table <- as.matrix(beta_table)
     assert_beta_scale(beta_table)
 
+    cpg_sites <- align_sites(beta_table, cpg_sites, "cpg_sites")
+    has_location <- has_genomic_location(cpg_sites[[1]], cpg_sites[[2]])
+    cpg_sites <- cpg_sites[has_location,]
+    beta_table <- beta_table[has_location,,drop=FALSE]
+
     # region names from coordinates, so that they are unique (different regions are never merged downstream)
-    region_names <- paste0(cpg_regions[[1]], ":", cpg_regions[[2]], "-", cpg_regions[[3]])
+    # (as integers, to avoid the scientific notation, e.g. "1:4e+07-40000100")
+    region_names <- paste0(cpg_regions[[1]], ":", as.integer(cpg_regions[[2]]), "-", as.integer(cpg_regions[[3]]))
 
     message(sprintf("[%s] Finding overlaps...", format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
     regions_range <- GenomicRanges::GRanges(seqnames = cpg_regions[[1]],

@@ -21,7 +21,7 @@ Estimate the proportion of cancer cells in the admixture of cells
 forming the tumor microenvironment or the fraction of ctDNA in cfDNA samples.
 }
 \examples{
-purity <- get_purity(tumor_toy_data,
- info_sites=data.frame(Probe=c("CpG_00001","CpG_00010","CpG_00020",
-     "CpG_00015","CpG_00030","CpG_00045"), Site_type=rep(c("hyper","hypo"), each=3)))
+auc_data <- get_AUC(tumor_toy_data, control_toy_data)
+info_sites <- find_informative_sites(tumor_toy_data, control_toy_data, auc_data, illumina27k_hg19)
+purity <- get_purity(tumor_toy_data, info_sites)
 }

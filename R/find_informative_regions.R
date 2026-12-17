@@ -47,9 +47,9 @@ find_informative_regions <- function(tumor_table, control_table, auc, cores=1,
     assertthat::assert_that(is.matrix(control_table))
     assertthat::assert_that(!is.null(rownames(tumor_table)))
     assertthat::assert_that(identical(rownames(tumor_table), rownames(control_table)))
-    assertthat::assert_that(nrow(tumor_table) == nrow(auc))
 
     assertthat::assert_that(is.data.frame(auc))
+    assert_same_sites(auc, tumor_table)
     assert_beta_scale(tumor_table)
     assert_beta_scale(control_table)
 

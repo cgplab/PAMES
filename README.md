@@ -26,14 +26,25 @@ To install the previous version of PAMES use:
 devtools::install_github("cgplab/PAMES", ref='v2.7.2')
 ```
 
-<!--
-## Example
+## Usage
 
-This is a basic example which shows you how to solve a common problem:
+`run_PAMES` runs the entire pipeline. It requires two matrices of beta-values
+(tumor and control samples, CpG sites by rows) and a table with the genomic
+location of the CpG sites (chromosome, position). Sites are matched by name: the
+table must have a column `Probe` with the row names of the matrices, in any
+order:
 
 ``` r
 library(PAMES)
-## basic example code
-```
 
--->
+# CpG sites (e.g. Illumina BeadChips)
+results <- run_PAMES(tumor_table, control_table, illumina450k_hg38)
+
+# genomic regions, if cpg_regions is provided (e.g. Bisulphite Sequencing)
+results <- run_PAMES(tumor_table, control_table, cpg_sites,
+                     cpg_regions = cpg_islands_hg38)
+
+results$purity      # purity of each tumor sample
+results$info_sites  # informative sites (or regions)
+results$auc         # AUC scores
+```

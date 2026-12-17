@@ -5,7 +5,10 @@ export(find_informative_sites)
 export(get_AUC)
 export(get_purity)
 export(reduce_to_regions)
-importFrom(stats,median)
-importFrom(stats,quantile)
-importFrom(stats,setNames)
+export(run_PAMES)
+importFrom(stats,
+  median,
+  quantile,
+  setNames
+)
 importFrom(utils,head)

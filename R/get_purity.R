@@ -11,9 +11,9 @@
 #' @importFrom stats median
 #' @export
 #' @examples
-#' purity <- get_purity(tumor_toy_data,
-#'  info_sites=data.frame(Probe=c("CpG_00001","CpG_00010","CpG_00020",
-#'      "CpG_00015","CpG_00030","CpG_00045"), Site_type=rep(c("hyper","hypo"), each=3)))
+#' auc_data <- get_AUC(tumor_toy_data, control_toy_data)
+#' info_sites <- find_informative_sites(tumor_toy_data, control_toy_data, auc_data, illumina27k_hg19)
+#' purity <- get_purity(tumor_toy_data, info_sites)
 get_purity <- function(tumor_table, info_sites) {
     # check parameters
     assertthat::assert_that(is.matrix(tumor_table))

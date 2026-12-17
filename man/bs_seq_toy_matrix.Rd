@@ -5,13 +5,19 @@
 \alias{bs_seq_toy_matrix}
 \title{BS-Seq Toy data}
 \format{
-An object of class \code{matrix} (inherits from \code{array}) with 4510 rows and 20 columns.
+An object of class \code{matrix} (inherits from \code{array}) with 4504 rows and 20 columns.
 }
 \usage{
 bs_seq_toy_matrix
 }
 \description{
 Example of tumor (columns 1-10) and control (columns 11-20) beta values
-(range 0-1) from Bisulphite Sequencing
+(range 0-1) from Bisulphite Sequencing. Data are simulated: 3-6 CpG sites for
+each of the first 1,000 CpG islands of \code{\link{cpg_islands_hg19}}, 40 of
+which are informative (20 hyper- and 20 hypo-methylated).
+}
+\details{
+The simulated purities of the 10 tumor samples are 0.30, 0.95, 0.55, 0.70,
+0.40, 0.85, 0.20, 0.60, 0.75 and 0.50.
 }
 \keyword{datasets}

@@ -5,12 +5,30 @@
 \alias{tumor_toy_data}
 \title{Illumina Tumor Toy data}
 \format{
-An object of class \code{matrix} (inherits from \code{array}) with 27578 rows and 297 columns.
+An object of class \code{matrix} (inherits from \code{array}) with 5000 rows and 20 columns.
 }
 \usage{
 tumor_toy_data
 }
 \description{
-Example of tumor beta values from Illumina BeadChip
+Simulated beta values (range 0-1) of 5,000 CpG sites in 20 tumor samples from
+Illumina 27k BeadChip.
+}
+\details{
+Row names are real Illumina probe ids, reported by column \code{Probe} of
+\code{\link{illumina27k_hg19}} and \code{\link{illumina27k_hg38}}. 221 CpG
+islands of \code{\link{cpg_islands_hg19}} include at least 3 probes, so that
+data can be reduced to regions with \code{\link{reduce_to_regions}}.
+
+Informative sites are all the probes of 40 of these islands (20 hyper- and 20
+hypo-methylated) and 100 other probes (50 hyper- and 50 hypo-methylated).
+Beta values are simulated: they tell nothing about the real methylation of
+these sites.
+
+The simulated purities of samples \code{tumor_1}, ..., \code{tumor_20} are
+\code{seq(0.20, 0.96, by = 0.04)}.
+}
+\seealso{
+\code{\link{control_toy_data}}
 }
 \keyword{datasets}

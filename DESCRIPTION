@@ -2,7 +2,7 @@ Package: PAMES
 Title: Purity Assessment from clonal MEthylation Sites
 Description: Exploiting data from DNA methylation, this package provides the
     operations required to evaluate the purity of tumor samples.
-Version: 4.0.1
+Version: 4.1.0
 Authors@R: c(person("Dario", "Romagnoli", role=c("aut", "cre"),
   email="dario.romagnoli87@gmail.com"),
   person("Matteo", "Benelli", role="aut"),
@@ -25,4 +25,4 @@ Encoding: UTF-8
 LazyData: true
 LazyDataCompression: bzip2
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2

@@ -92,12 +92,29 @@
 
 #' Illumina Tumor Toy data
 #'
-#' Example of tumor beta values from Illumina BeadChip
+#' Simulated beta values (range 0-1) of 5,000 CpG sites in 20 tumor samples from
+#' Illumina 27k BeadChip.
+#'
+#' Row names are real Illumina probe ids, reported by column \code{Probe} of
+#' \code{\link{illumina27k_hg19}} and \code{\link{illumina27k_hg38}}. 221 CpG
+#' islands of \code{\link{cpg_islands_hg19}} include at least 3 probes, so that
+#' data can be reduced to regions with \code{\link{reduce_to_regions}}.
+#'
+#' Informative sites are all the probes of 40 of these islands (20 hyper- and 20
+#' hypo-methylated) and 100 other probes (50 hyper- and 50 hypo-methylated).
+#' Beta values are simulated: they tell nothing about the real methylation of
+#' these sites.
+#'
+#' The simulated purities of samples \code{tumor_1}, ..., \code{tumor_20} are
+#' \code{seq(0.20, 0.96, by = 0.04)}.
+#' @seealso \code{\link{control_toy_data}}
 "tumor_toy_data"
 
 #' Illumina Control Toy data
 #'
-#' Example of control beta values from Illumina BeadChip
+#' Simulated beta values (range 0-1) of 10 control samples from Illumina 27k
+#' BeadChip, with the same CpG sites of \code{\link{tumor_toy_data}}.
+#' @seealso \code{\link{tumor_toy_data}}
 "control_toy_data"
 
 #' CpG islands (hg19)
@@ -149,10 +166,17 @@
 #' BS-Seq Toy data
 #'
 #' Example of tumor (columns 1-10) and control (columns 11-20) beta values
-#' (range 0-1) from Bisulphite Sequencing
+#' (range 0-1) from Bisulphite Sequencing. Data are simulated: 3-6 CpG sites for
+#' each of the first 1,000 CpG islands of \code{\link{cpg_islands_hg19}}, 40 of
+#' which are informative (20 hyper- and 20 hypo-methylated).
+#'
+#' The simulated purities of the 10 tumor samples are 0.30, 0.95, 0.55, 0.70,
+#' 0.40, 0.85, 0.20, 0.60, 0.75 and 0.50.
 "bs_seq_toy_matrix"
 
 #' BS-Seq Toy sites
 #'
-#' Example of data.frame with location of CpG sites
+#' Example of data.frame with location of CpG sites (columns \code{chr} and
+#' \code{pos}) and their names (column \code{Probe}, matching the row names of
+#' \code{\link{bs_seq_toy_matrix}}).
 "bs_seq_toy_sites"

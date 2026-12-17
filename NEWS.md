@@ -1,5 +1,28 @@
+# PAMES v4.1.0
+- new function `run_PAMES`: run the entire pipeline with a single call, on
+  genomic regions if `cpg_regions` is provided, on CpG sites otherwise. It
+  returns a list with purity scores, informative sites (or regions) and AUC
+  scores
+- genomic coordinates with decimals are now rejected by `reduce_to_regions`,
+  `find_informative_sites` and `run_PAMES`
+- `reduce_to_regions`, `find_informative_sites` and `run_PAMES` match CpG sites by
+  name (row names of beta-values and column `Probe` of the table of genomic
+  locations) instead of only checking the number of rows: tables can be in a
+  different order, and sites without a location are ignored. Without names, rows
+  are assumed to be in the same order, with a warning
+- `find_informative_sites` and `find_informative_regions` check that `auc` and
+  beta-values report the same sites
+- `bs_seq_toy_sites` has a new column `Probe`
+- **bug fix**: `reduce_to_regions` never uses the scientific notation in region
+  names (e.g. `1:4e+07-40000100`) when coordinates are stored as double
+- new `tumor_toy_data` and `control_toy_data`: simulated beta-values of 5,000
+  probes (20 tumor samples with known purity, 10 controls). Row names are now
+  Illumina probe ids, matching `illumina27k_hg19`, `illumina27k_hg38` and the
+  CpG islands
+- `bs_seq_toy_matrix` now includes informative regions and tumor samples with
+  known purity
 # PAMES v4.0.1
-- move from xz to bgzip2 for faster download
+- move from xz to bzip2 for faster download
 - untrack manifest files
 # PAMES v4.0.0
 - **bug fix**: the 4th column of `cpg_islands` (`id`, e.g. `CpG:_116`) is not

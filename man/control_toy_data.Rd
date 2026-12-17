@@ -5,12 +5,16 @@
 \alias{control_toy_data}
 \title{Illumina Control Toy data}
 \format{
-An object of class \code{matrix} (inherits from \code{array}) with 27578 rows and 38 columns.
+An object of class \code{matrix} (inherits from \code{array}) with 5000 rows and 10 columns.
 }
 \usage{
 control_toy_data
 }
 \description{
-Example of control beta values from Illumina BeadChip
+Simulated beta values (range 0-1) of 10 control samples from Illumina 27k
+BeadChip, with the same CpG sites of \code{\link{tumor_toy_data}}.
+}
+\seealso{
+\code{\link{tumor_toy_data}}
 }
 \keyword{datasets}

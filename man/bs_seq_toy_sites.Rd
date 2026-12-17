@@ -5,12 +5,14 @@
 \alias{bs_seq_toy_sites}
 \title{BS-Seq Toy sites}
 \format{
-An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 4510 rows and 2 columns.
+An object of class \code{tbl_df} (inherits from \code{tbl}, \code{data.frame}) with 4504 rows and 3 columns.
 }
 \usage{
 bs_seq_toy_sites
 }
 \description{
-Example of data.frame with location of CpG sites
+Example of data.frame with location of CpG sites (columns \code{chr} and
+\code{pos}) and their names (column \code{Probe}, matching the row names of
+\code{\link{bs_seq_toy_matrix}}).
 }
 \keyword{datasets}

@@ -13,13 +13,17 @@ reduce_to_regions(
 )
 }
 \arguments{
-\item{beta_table}{A matrix of beta-values (range 0-1), rows matching \code{cpg_sites}.}
+\item{beta_table}{A matrix of beta-values (range 0-1).}
 
 \item{cpg_sites}{A data.frame reporting the genomic location of CpG sites
-(chromosome, position), one row per row of \code{beta_table}.}
+(chromosome, position). Coordinates must be whole numbers. Sites are matched by
+name: column \code{Probe} must report the row names of \code{beta_table} (in any
+order). Without it, rows must be in the same order. Sites without a genomic
+location are ignored.}
 
 \item{cpg_regions}{A data.frame reporting the genomic location of genomic regions
-(chromosome, start, end); other columns are ignored. Regions are named
+(chromosome, start, end); other columns are ignored. Coordinates must be
+whole numbers. Regions are named
 \code{chr:start-end}.}
 
 \item{min_CpGs}{An integer (default=3). Minimum number of CpG sites

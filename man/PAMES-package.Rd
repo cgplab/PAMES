@@ -18,6 +18,8 @@ users must map their set of CpG sites to differentially methylated regions
 (such as CpG islands) using \code{\link{reduce_to_regions}}, then
 \code{\link{get_AUC}}, \code{\link{find_informative_regions}} and finally
 \code{\link{get_purity}}.
+
+Both workflows can be run with a single call to \code{\link{run_PAMES}}.
 }
 \author{
 \strong{Maintainer}: Dario Romagnoli \email{dario.romagnoli87@gmail.com}

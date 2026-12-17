@@ -12,5 +12,7 @@
 #' \code{\link{get_AUC}}, \code{\link{find_informative_regions}} and finally
 #' \code{\link{get_purity}}.
 #'
+#' Both workflows can be run with a single call to \code{\link{run_PAMES}}.
+#'
 #' @keywords internal
 "_PACKAGE"

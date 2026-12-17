@@ -106,3 +106,10 @@ test_that("remove_close_sites respects max_per_type", {
     df$Chromosome[4] <- "1"
     expect_equal(remove_close_sites(df, 4, 1e6, max_per_type = 2), c(TRUE, TRUE, FALSE, FALSE, TRUE))
 })
+
+test_that("find_informative_sites requires whole coordinates", {
+    d <- make_synthetic()
+    auc <- suppressMessages(get_AUC(d$tumor, d$control))
+    d$ref$Genomic_Coordinate[1] <- 10.5
+    expect_error(suppressMessages(find_informative_sites(d$tumor, d$control, auc, d$ref)), "whole numbers")
+})

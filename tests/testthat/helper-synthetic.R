@@ -17,6 +17,6 @@ make_synthetic <- function(n_background = 40, seed = 1) {
     control <- rbind(hyper_c, hypo_c, bg_c)
     dimnames(tumor) <- list(probes, paste0("t", seq_len(n_t)))
     dimnames(control) <- list(probes, paste0("c", seq_len(n_c)))
-    ref <- data.frame(Chromosome = "1", Genomic_Coordinate = seq_along(probes) * 1e7)
+    ref <- data.frame(Chromosome = "1", Genomic_Coordinate = seq_along(probes) * 1e7, Probe = probes)
     list(tumor = tumor, control = control, ref = ref)
 }
