@@ -1,3 +1,7 @@
+# PAMES v4.1.1
+- new vignette (`vignette("PAMES")`): a step-by-step guide to estimate purity
+  from CpG sites and genomic regions, with the toy data
+- README: install with `remotes`
 # PAMES v4.1.0
 - new function `run_PAMES`: run the entire pipeline with a single call, on
   genomic regions if `cpg_regions` is provided, on CpG sites otherwise. It

@@ -12,18 +12,11 @@ Bioinformatics.](https://doi.org/10.1093/bioinformatics/bty011)
 
 ## Installation
 
-You can install PAMES v3 (aka PAMES2) from [GitHub](https://github.com/) with:
+You can install PAMES from [GitHub](https://github.com/) with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("cgplab/PAMES")
-```
-
-To install the previous version of PAMES use:
-
-``` r 
-# install.packages("devtools")
-devtools::install_github("cgplab/PAMES", ref='v2.7.2')
+# install.packages("remotes")
+remotes::install_github("cgplab/PAMES")
 ```
 
 ## Usage
@@ -47,4 +40,11 @@ results <- run_PAMES(tumor_table, control_table, cpg_sites,
 results$purity      # purity of each tumor sample
 results$info_sites  # informative sites (or regions)
 results$auc         # AUC scores
+```
+
+See the vignette for a step-by-step guide. To read it, install PAMES with
+`remotes::install_github("cgplab/PAMES", build_vignettes = TRUE)`, then run:
+
+``` r
+vignette("PAMES")
 ```

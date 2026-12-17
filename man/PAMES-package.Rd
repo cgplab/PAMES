@@ -22,11 +22,11 @@ users must map their set of CpG sites to differentially methylated regions
 Both workflows can be run with a single call to \code{\link{run_PAMES}}.
 }
 \author{
-\strong{Maintainer}: Dario Romagnoli \email{dario.romagnoli87@gmail.com}
+\strong{Maintainer}: Dario Romagnoli \email{dario.romagnoli@unifi.it}
 
 Authors:
 \itemize{
-  \item Dario Romagnoli \email{dario.romagnoli87@gmail.com}
+  \item Dario Romagnoli \email{dario.romagnoli@unifi.it}
   \item Matteo Benelli
   \item Francesca Demichelis
 }

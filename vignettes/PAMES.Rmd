@@ -1,0 +1,248 @@
+---
+title: "Estimating tumor purity with PAMES"
+author: "Dario Romagnoli, Matteo Benelli, Francesca Demichelis"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Estimating tumor purity with PAMES}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+```
+
+## Introduction
+
+**PAMES** (*Purity Assessment from clonal MEthylation Sites*) estimates the
+purity of tumor samples (the fraction of cancer cells) from DNA methylation
+data. It also applies to the tumor content of cell-free DNA (the fraction of
+circulating tumor DNA).
+
+PAMES compares a set of tumor samples with a set of control (normal) samples.
+It looks for CpG sites that are methylated in a clonal way: almost
+unmethylated in normal cells and methylated in all cancer cells
+(*hyper-methylated* sites), or the other way around (*hypo-methylated*
+sites). At these sites, the beta-value of a tumor sample is proportional to the
+fraction of cancer cells it contains. The purity of a sample is the median of
+the beta-values of hyper-methylated sites and of one minus the beta-values of
+hypo-methylated sites.
+
+The method is described in:
+
+> Benelli M., Romagnoli D. and Demichelis F. (2018). Tumor purity
+> quantification by clonal DNA methylation signatures. *Bioinformatics*,
+> 34(10), 1642-1649. <https://doi.org/10.1093/bioinformatics/bty011>
+
+```{r library}
+library(PAMES)
+```
+
+## Input data
+
+PAMES requires:
+
+- two matrices of beta-values (range 0-1), one for tumor and one for control
+  samples, with CpG sites by rows and samples by columns. The two matrices
+  must have the same rows (same sites, same order);
+- a `data.frame` with the genomic location of the CpG sites: the first two
+  columns report chromosome and position. Sites are matched by name: the table
+  must have a column `Probe` with the row names of the matrices, in any order
+  (without a `Probe` column, rows must be in the same order as the matrices).
+
+For Illumina BeadChips, PAMES provides reference tables with the location of
+all the probes, for both hg19 and hg38: `illumina27k_hg19`,
+`illumina27k_hg38`, `illumina450k_hg19` and `illumina450k_hg38`.
+
+```{r reference}
+head(illumina27k_hg19, 3)
+```
+
+Optionally, beta-values can be summarised over genomic regions, such as CpG
+islands (see below). PAMES provides the CpG islands of the UCSC genome browser
+for hg19 and hg38 (`cpg_islands_hg19` and `cpg_islands_hg38`):
+
+```{r islands}
+head(cpg_islands_hg19, 3)
+```
+
+Chromosome names must use the same style (with or without the `chr` prefix)
+in all the tables of an analysis. The hg19 tables use names without the
+prefix (e.g. `"1"`), the hg38 Illumina tables use names with the prefix (e.g.
+`"chr1"`).
+
+### Toy data
+
+This vignette uses the simulated data sets included in the package:
+
+- `tumor_toy_data` and `control_toy_data`: 5,000 CpG sites of the Illumina 27k
+  BeadChip in 20 tumor and 10 control samples. The true purities of the tumor
+  samples are `seq(0.20, 0.96, by = 0.04)`;
+- `bs_seq_toy_matrix` and `bs_seq_toy_sites`: Bisulphite Sequencing data of
+  10 tumor (columns 1-10) and 10 control (columns 11-20) samples, with the
+  location of their CpG sites.
+
+```{r toy}
+dim(tumor_toy_data)
+dim(control_toy_data)
+tumor_toy_data[1:3, 1:5]
+```
+
+## Quick start: `run_PAMES`
+
+`run_PAMES` runs the entire pipeline with a single call:
+
+```{r run, message = TRUE}
+results <- run_PAMES(tumor_toy_data, control_toy_data, illumina27k_hg19)
+```
+
+It returns a list with three elements:
+
+- `purity`: the estimated purity of each tumor sample;
+- `info_sites`: the informative sites used to estimate purity;
+- `auc`: the AUC score of each site.
+
+```{r results}
+head(results$purity)
+head(results$info_sites)
+head(results$auc)
+```
+
+Since the toy data are simulated, we can compare the estimates with the true
+purities:
+
+```{r compare, fig.width = 5, fig.height = 5, fig.align = "center"}
+true_purity <- seq(0.20, 0.96, by = 0.04)
+plot(true_purity, results$purity$Purity,
+     xlab = "True purity", ylab = "PAMES purity",
+     xlim = c(0, 1), ylim = c(0, 1), pch = 19)
+abline(0, 1, lty = 2)
+cor(true_purity, results$purity$Purity)
+```
+
+## Step by step
+
+`run_PAMES` calls the following functions, which can also be used one at a
+time, for instance to inspect intermediate results or to estimate the purity
+of new samples with a set of informative sites found previously.
+
+### 1. AUC
+
+`get_AUC` calculates, for each CpG site, the Area Under the ROC Curve that
+separates tumor from control samples by their beta-values. An AUC close to 1
+means that the site is more methylated in tumor than in control samples; an
+AUC close to 0 means the opposite. Sites with missing values get `NA`, unless
+`max_NA_data` (the fraction of missing values allowed) is raised.
+
+```{r auc}
+auc <- get_AUC(tumor_toy_data, control_toy_data)
+summary(auc$AUC)
+```
+
+For large data sets, set `cores` to compute AUC in parallel.
+
+### 2. Informative sites
+
+`find_informative_sites` selects hyper-methylated sites with AUC above 0.80
+and hypo-methylated sites with AUC below 0.20, which also meet these
+conditions:
+
+- control samples are clearly unmethylated (or methylated): the third
+  quartile of their beta-values is below `control_costraints[1]` for
+  hyper-methylated sites, and the first quartile is above
+  `control_costraints[2]` for hypo-methylated sites (default
+  `c(0.30, 0.70)`);
+- beta-values of tumor samples span a wide range: for hyper-methylated sites
+  the minimum is below `hyper_range[1]` and the maximum above `hyper_range[2]`
+  (default 0.40 and 0.90); likewise for hypo-methylated sites with
+  `hypo_range` (default 0.10 and 0.60). `percentiles` replaces minimum and
+  maximum with other percentiles, to make the selection robust to outliers;
+- sites are at least `min_distance` bps apart (default 1 Mb), so that they
+  are not redundant.
+
+At most `max_sites` sites are retrieved (default 20). `method` sets their
+type: half hyper- and half hypo-methylated (`"even"`, the default), the ones
+with the most extreme AUC irrespective of type (`"top"`), only
+hyper-methylated (`"hyper"`) or only hypo-methylated (`"hypo"`).
+
+```{r info-sites}
+info_sites <- find_informative_sites(tumor_toy_data, control_toy_data, auc,
+                                     illumina27k_hg19, max_sites = 20)
+table(info_sites$Site_type)
+```
+
+### 3. Purity
+
+`get_purity` estimates the purity of each sample from its beta-values at the
+informative sites:
+
+```{r purity}
+purity <- get_purity(tumor_toy_data, info_sites)
+head(purity)
+```
+
+Once found, informative sites can be used on new samples of the same tumor
+type, without control samples: just pass the new tumor matrix to
+`get_purity`.
+
+## Genomic regions
+
+Some technologies, such as Bisulphite Sequencing, measure different CpG sites
+in different experiments, or read each site with low coverage. In these cases,
+beta-values of the CpG sites within the same genomic region (e.g. a CpG
+island) can be summarised into a single value per region, and purity is
+estimated from informative regions instead of sites.
+
+With `run_PAMES`, it is enough to provide the regions with `cpg_regions`.
+Regions with fewer than `min_CpGs` sites (default 3) are discarded; the
+beta-value of a region is the mean (default) or the median of its sites
+(`reduce_method`).
+
+```{r bs-run, results = "hide"}
+bs_results <- run_PAMES(tumor_table = bs_seq_toy_matrix[, 1:10],
+                        control_table = bs_seq_toy_matrix[, 11:20],
+                        ref_table = bs_seq_toy_sites,
+                        cpg_regions = cpg_islands_hg19[1:1000, ])
+```
+
+```{r bs-results}
+head(bs_seq_toy_sites, 3)
+head(bs_results$info_sites, 3)
+bs_results$purity
+```
+
+Regions are named `chr:start-end`. The same can be done step by step with
+`reduce_to_regions` and `find_informative_regions`:
+
+```{r bs-steps, results = "hide"}
+reduced <- reduce_to_regions(bs_seq_toy_matrix, bs_seq_toy_sites,
+                             cpg_islands_hg19[1:1000, ])
+bs_tumor <- reduced[, 1:10]
+bs_control <- reduced[, 11:20]
+bs_auc <- get_AUC(bs_tumor, bs_control)
+info_regions <- find_informative_regions(bs_tumor, bs_control, bs_auc)
+bs_purity <- get_purity(bs_tumor, info_regions)
+```
+
+```{r bs-steps-out}
+dim(reduced)
+table(info_regions$Region_type)
+```
+
+Data from Illumina BeadChips can be reduced to regions too:
+
+```{r illumina-regions, results = "hide"}
+region_results <- run_PAMES(tumor_toy_data, control_toy_data, illumina27k_hg19,
+                            cpg_regions = cpg_islands_hg19)
+```
+
+```{r illumina-regions-out}
+head(region_results$purity)
+```
+
+## Session info
+
+```{r session}
+sessionInfo()
+```
